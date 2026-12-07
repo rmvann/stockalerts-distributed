@@ -16,7 +16,7 @@ The application is split into separate services. One service fetches prices from
 
 ## Features
 - User can create stock alert rules
-- User can view created alerts
+- User can view alerts, rules, and delete or re-activate triggered rules
 - User can pause/delete their rules
 - Stock price checks using Finnhub API
 - Web interface
@@ -25,7 +25,8 @@ The application is split into separate services. One service fetches prices from
 - No authentication to make grading/testing simpler
 - Finnhub only allows 60 API calls per minute
 - Application starts with one command: `docker compose up`
-- Each service has its own database
+- Each service that stores data has its own database
+- Prices do not change while the market is closed
 
 ## Technology
 Java 25, Spring Boot, Maven, Thymeleaf, JUnit 5, Cucumber, Docker, Finnhub, RabbitMQ, PostgreSQL

@@ -1,0 +1,38 @@
+@startuml deployment-diagram
+title Stock Alert System — Deployment Diagram
+
+node "User's computer" {
+  node "Web browser" as Browser
+
+  node "Docker (docker compose)" {
+    node "watchlist-service\n:8081" as W
+    node "market-data-service\n:8082" as M
+    node "alert-evaluation-service\n:8083" as E
+    node "notification-service\n:8084" as N
+    node "rabbitmq\n:5672, UI :15672" as MQ
+
+    database "watchlist-db\n(PostgreSQL)" as WDB
+    database "notification-db\n(PostgreSQL)" as NDB
+  }
+}
+
+cloud "finnhub.io" as Finnhub
+
+Browser --> W : HTTP
+W --> WDB
+N --> NDB
+W --> N : REST
+M --> W : REST
+E --> W : REST (startup)
+M --> Finnhub : HTTPS
+W --> MQ : AMQP
+M --> MQ : AMQP
+E --> MQ : AMQP
+N --> MQ : AMQP
+
+note bottom of MQ
+  All services exchange events
+  only through RabbitMQ.
+end note
+
+@enduml

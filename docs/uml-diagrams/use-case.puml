@@ -1,0 +1,53 @@
+@startuml use-case
+title Stock Alert System — Use Case Diagram
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "User" as User
+actor "Timer\n(every 30 s)" as Timer
+actor "Finnhub" as Finnhub <<external system>>
+
+rectangle "Stock Alert System" {
+  usecase "UC-1 Select Acting User" as UC1
+  usecase "UC-2 Create a Rule" as UC2
+  usecase "UC-3 View Rules and Alerts" as UC3
+  usecase "UC-4 Pause or Resume a Rule" as UC4
+  usecase "UC-5 Delete a Rule" as UC5
+  usecase "UC-8 Dismiss an Alert" as UC8
+  usecase "UC-9 Re-activate a Triggered Rule" as UC9
+
+  usecase "UC-6 Fetch Stock Prices" as UC6
+  usecase "UC-7 Evaluate a Price\nand Trigger Alerts" as UC7
+
+  usecase "Update Price Fetching\nand Rule Evaluation" as Sync
+}
+
+' ---------- User ----------
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC8
+User --> UC9
+
+' ---------- Automatic ----------
+Timer --> UC6
+UC6 --> Finnhub
+UC6 ..> UC7 : <<include>>
+
+' ---------- Rule changes reach the other services (FR-15) ----------
+UC2 ..> Sync : <<include>>
+UC4 ..> Sync : <<include>>
+UC5 ..> Sync : <<include>>
+UC9 ..> Sync : <<include>>
+
+note right of UC7
+  Chain of checks:
+  valid price → rule ACTIVE → condition met
+  Rules fire once, then become TRIGGERED.
+end note
+
+@enduml

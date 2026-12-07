@@ -8,6 +8,7 @@ target/
 *.iws
 *.ipr
 out/
+.claude/settings.local.json
 
 # OS
 .DS_Store

@@ -1,0 +1,42 @@
+@startuml component-diagram
+title Stock Alert System — Component Diagram
+
+skinparam componentStyle rectangle
+left to right direction
+
+actor "User" as User
+cloud "Finnhub API" as Finnhub
+
+queue "RabbitMQ" as MQ
+
+component "Watchlist Service\n(REST API + web page)" as Watchlist
+component "Market Data Service" as Market
+component "Alert Evaluation Service" as Eval
+component "Notification Service" as Notify
+
+database "watchlist-db" as WDB
+database "notification-db" as NDB
+
+User --> Watchlist : HTTP (page, /api/rules)
+
+Watchlist --> WDB
+Notify --> NDB
+
+Market --> Finnhub : REST GET /quote
+Market --> Watchlist : REST GET /api/rules/active-symbols
+Watchlist --> Notify : REST GET /api/alerts
+Eval --> Watchlist : REST GET /api/rules/active (startup)
+
+Watchlist ..> MQ : publish rule.changed / rule.deleted
+Market ..> MQ : publish price.updated
+MQ ..> Eval : rule.*, price.updated
+Eval ..> MQ : publish alert.triggered
+MQ ..> Notify : alert.triggered
+MQ ..> Watchlist : alert.triggered
+
+legend right
+  solid arrow  = synchronous (REST / database)
+  dashed arrow = asynchronous (RabbitMQ event)
+endlegend
+
+@enduml

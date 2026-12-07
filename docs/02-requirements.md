@@ -7,7 +7,7 @@
 | FR-2 | The system shall display a list of a user's ACTIVE rules. |
 | FR-3 | The system shall display a list of a user's TRIGGERED rules. |
 | FR-4 | The system shall allow a user to create a new ACTIVE rule. |
-| FR-5 | The system shall allow a user to delete an active rule. |
+| FR-5 | The system shall allow a user to delete any rule. |
 | FR-6 | The system shall allow a user to PAUSE an active rule, keeping in the active list but suspending alerts. |
 | FR-7 | The system shall perform Finnhub API calls to get updated stock prices on ACTIVE rules every 30 seconds. |
 | FR-8 | The system shall require each rule to have a stock symbol, a condition (price above, price below, or percent change from the previous close) and a threshold. |
