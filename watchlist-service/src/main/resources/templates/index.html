@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Alerts</title>
+    <!-- Reload the page now and then so new alerts appear (UC-3) -->
+    <meta th:if="${username != null}" http-equiv="refresh"
+          th:content="|${refreshSeconds};url=/?username=${username}|">
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 960px; color: #222; }
+        h1 { margin-bottom: .25rem; }
+        nav a { margin-right: .5rem; padding: .3rem .8rem; border: 1px solid #888; border-radius: 4px; text-decoration: none; color: #222; }
+        nav a.selected { background: #222; color: #fff; }
+        section { margin-top: 2rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
+        form.inline { display: inline; }
+        .status-ACTIVE { color: #17702b; font-weight: bold; }
+        .status-PAUSED { color: #8a6100; font-weight: bold; }
+        .status-TRIGGERED { color: #a01010; font-weight: bold; }
+        .message { background: #e6f4ea; padding: .5rem 1rem; }
+        .error { background: #fde8e8; padding: .5rem 1rem; color: #a01010; }
+        .muted { color: #777; }
+    </style>
+</head>
+<body>
+<h1>Stock Alerts</h1>
+
+<p class="muted">Choose who you are:</p>
+<nav>
+    <a th:each="user : ${users}" th:href="@{/(username=${user})}" th:text="${user}"
+       th:classappend="${user == username} ? 'selected'">alice</a>
+</nav>
+
+<p th:if="${message}" class="message" th:text="${message}">Saved.</p>
+<p th:if="${error}" class="error" th:text="${error}">Something went wrong.</p>
+
+<div th:if="${username != null}">
+
+    <section>
+        <h2>New rule</h2>
+        <ul th:if="${errors}" class="error" id="form-errors">
+            <li th:each="err : ${errors}" th:text="${err}">Symbol is required</li>
+        </ul>
+        <form th:action="@{/rules}" th:object="${form}" method="post">
+            <input type="hidden" name="username" th:value="${username}">
+            <label>Symbol <input type="text" th:field="*{symbol}" placeholder="AAPL" size="8"></label>
+            <label>Condition
+                <select th:field="*{condition}">
+                    <option value="">-- choose --</option>
+                    <option th:each="c : ${conditions}" th:value="${c}" th:text="${c.label}">price above</option>
+                </select>
+            </label>
+            <label>Threshold <input type="number" step="0.01" th:field="*{threshold}" size="8"></label>
+            <button type="submit">Create</button>
+        </form>
+        <p class="muted">Percent change: the threshold is a percentage (e.g. 2 = 2%) from the previous close, either direction.</p>
+    </section>
+
+    <section id="active-rules">
+        <h2>Active rules</h2>
+        <p th:if="${#lists.isEmpty(activeRules)}" class="muted">No active rules.</p>
+        <table th:unless="${#lists.isEmpty(activeRules)}">
+            <tr><th>Symbol</th><th>Condition</th><th>Threshold</th><th>Status</th><th></th></tr>
+            <tr th:each="rule : ${activeRules}">
+                <td th:text="${rule.symbol}">AAPL</td>
+                <td th:text="${rule.condition.label}">price below</td>
+                <td th:text="${#numbers.formatDecimal(rule.threshold, 1, 'NONE', 2, 'POINT')}">180.00</td>
+                <td th:text="${rule.status}" th:class="|status-${rule.status}|">ACTIVE</td>
+                <td>
+                    <form th:if="${rule.status.name() == 'ACTIVE'}" class="inline" method="post"
+                          th:action="@{/rules/{id}/pause(id=${rule.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Pause</button>
+                    </form>
+                    <form th:if="${rule.status.name() == 'PAUSED'}" class="inline" method="post"
+                          th:action="@{/rules/{id}/resume(id=${rule.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Resume</button>
+                    </form>
+                    <form class="inline" method="post" th:action="@{/rules/{id}/delete(id=${rule.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <section id="triggered-rules">
+        <h2>Triggered rules</h2>
+        <p th:if="${#lists.isEmpty(triggeredRules)}" class="muted">No triggered rules.</p>
+        <table th:unless="${#lists.isEmpty(triggeredRules)}">
+            <tr><th>Symbol</th><th>Condition</th><th>Threshold</th><th>Status</th><th></th></tr>
+            <tr th:each="rule : ${triggeredRules}">
+                <td th:text="${rule.symbol}">AAPL</td>
+                <td th:text="${rule.condition.label}">price below</td>
+                <td th:text="${#numbers.formatDecimal(rule.threshold, 1, 'NONE', 2, 'POINT')}">180.00</td>
+                <td th:text="${rule.status}" th:class="|status-${rule.status}|">TRIGGERED</td>
+                <td>
+                    <form class="inline" method="post" th:action="@{/rules/{id}/reactivate(id=${rule.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Re-activate</button>
+                    </form>
+                    <form class="inline" method="post" th:action="@{/rules/{id}/delete(id=${rule.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <section id="alerts">
+        <h2>Alerts</h2>
+        <p th:if="${alertsError}" class="error" th:text="${alertsError}">Alerts are unavailable right now.</p>
+        <p th:if="${alertsError == null and #lists.isEmpty(alerts)}" class="muted">No alerts.</p>
+        <table th:unless="${#lists.isEmpty(alerts)}">
+            <tr><th>Time (UTC)</th><th>Symbol</th><th>Condition</th><th>Threshold</th><th>Price</th><th></th></tr>
+            <tr th:each="alert : ${alerts}">
+                <td th:text="${#strings.substring(alert.triggeredAt.toString(), 0, 19).replace('T', ' ')}">2026-12-07 10:00:00</td>
+                <td th:text="${alert.symbol}">AAPL</td>
+                <td th:text="${alert.condition}">PRICE_BELOW</td>
+                <td th:text="${#numbers.formatDecimal(alert.threshold, 1, 'NONE', 2, 'POINT')}">180.00</td>
+                <td th:text="${#numbers.formatDecimal(alert.price, 1, 'NONE', 2, 'POINT')}">179.50</td>
+                <td>
+                    <form class="inline" method="post" th:action="@{/alerts/{id}/dismiss(id=${alert.id})}">
+                        <input type="hidden" name="username" th:value="${username}">
+                        <button type="submit">Dismiss</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+</div>
+</body>
+</html>

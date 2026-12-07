@@ -1,0 +1,130 @@
+# Starts the whole system: docker compose up --build
+# Web page: http://localhost:8081   RabbitMQ UI: http://localhost:15672 (guest / guest)
+# FINNHUB_API_KEY is read from the .env file next to this file.
+
+x-service-healthcheck: &service-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 30s
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  watchlist-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: watchlist
+      POSTGRES_USER: stockalerts
+      POSTGRES_PASSWORD: stockalerts
+    volumes:
+      - watchlist-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockalerts -d watchlist"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  notification-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: notification
+      POSTGRES_USER: stockalerts
+      POSTGRES_PASSWORD: stockalerts
+    volumes:
+      - notification-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockalerts -d notification"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  watchlist-service:
+    build:
+      context: .
+      dockerfile: watchlist-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://watchlist-db:5432/watchlist
+      SPRING_RABBITMQ_HOST: rabbitmq
+      NOTIFICATION_BASE_URL: http://notification-service:8084
+    depends_on:
+      watchlist-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8081/actuator/health"]
+      <<: *service-healthcheck
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notification-db:5432/notification
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8084/actuator/health"]
+      <<: *service-healthcheck
+
+  alert-evaluation-service:
+    build:
+      context: .
+      dockerfile: alert-evaluation-service/Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      WATCHLIST_BASE_URL: http://watchlist-service:8081
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      # Loads the ACTIVE rules from the Watchlist Service at startup
+      watchlist-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
+      <<: *service-healthcheck
+
+  market-data-service:
+    build:
+      context: .
+      dockerfile: market-data-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      WATCHLIST_BASE_URL: http://watchlist-service:8081
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:?Set FINNHUB_API_KEY in .env (see .env.example)}
+      POLLING_INTERVAL: ${POLLING_INTERVAL:-30s}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      watchlist-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8082/actuator/health"]
+      <<: *service-healthcheck
+
+volumes:
+  watchlist-data:
+  notification-data:
