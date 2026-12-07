@@ -1,0 +1,25 @@
+# Build output (matches target/ in every service folder)
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Secrets — Finnhub API key lives here
+.env
+
+# Local Docker data (if a volume is mapped to a project folder)
+data/
+postgres-data/
