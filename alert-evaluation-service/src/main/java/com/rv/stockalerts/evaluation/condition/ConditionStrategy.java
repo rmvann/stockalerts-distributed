@@ -1,7 +1,7 @@
 package com.rv.stockalerts.evaluation.condition;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import java.math.BigDecimal;
 
 // PATTERN: Strategy — each condition type is its own class with one isMet method, so new conditions don't change existing code

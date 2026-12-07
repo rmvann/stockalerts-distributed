@@ -1,6 +1,8 @@
 package com.rv.stockalerts.marketdata.messaging;
 
 import com.rv.stockalerts.marketdata.price.PriceTick;
+import com.rv.stockalerts.messaging.MessagingConstants;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +19,6 @@ public class PricePublisher {
     public void publish(PriceTick tick) {
         PriceUpdatedEvent event = new PriceUpdatedEvent(tick.symbol(), tick.price(), tick.previousClose(),
                 tick.timestamp());
-        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.PRICE_UPDATED, event);
+        rabbitTemplate.convertAndSend(MessagingConstants.EXCHANGE, MessagingConstants.PRICE_UPDATED, event);
     }
 }

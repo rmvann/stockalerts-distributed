@@ -1,6 +1,8 @@
 package com.rv.stockalerts.evaluation.messaging;
 
 import com.rv.stockalerts.evaluation.EvaluationService;
+import com.rv.stockalerts.messaging.BaseMessageListener;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 

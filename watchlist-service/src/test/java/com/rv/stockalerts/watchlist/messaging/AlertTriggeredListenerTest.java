@@ -1,5 +1,6 @@
 package com.rv.stockalerts.watchlist.messaging;
 
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
 import com.rv.stockalerts.watchlist.rule.RuleService;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;

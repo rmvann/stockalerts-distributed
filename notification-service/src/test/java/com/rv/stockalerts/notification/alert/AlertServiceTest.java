@@ -1,6 +1,6 @@
 package com.rv.stockalerts.notification.alert;
 
-import com.rv.stockalerts.notification.messaging.AlertTriggeredEvent;
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

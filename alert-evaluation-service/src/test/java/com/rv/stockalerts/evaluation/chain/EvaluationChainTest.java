@@ -1,9 +1,9 @@
 package com.rv.stockalerts.evaluation.chain;
 
 import com.rv.stockalerts.evaluation.condition.ConditionStrategyFactory;
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.Rule;
 import com.rv.stockalerts.evaluation.rule.RuleStatus;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import org.junit.jupiter.api.Test;
 
 import static com.rv.stockalerts.evaluation.TestData.price;

@@ -5,6 +5,9 @@ import com.rv.stockalerts.evaluation.rule.ConditionType;
 import com.rv.stockalerts.evaluation.rule.InMemoryRuleStore;
 import com.rv.stockalerts.evaluation.rule.Rule;
 import com.rv.stockalerts.evaluation.rule.RuleStatus;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
+import com.rv.stockalerts.messaging.RuleChangedEvent;
+import com.rv.stockalerts.messaging.RuleDeletedEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 

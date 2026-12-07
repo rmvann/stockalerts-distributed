@@ -1,10 +1,10 @@
 package com.rv.stockalerts.evaluation;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.ConditionType;
 import com.rv.stockalerts.evaluation.rule.Rule;
 import com.rv.stockalerts.evaluation.rule.RuleStatus;
 
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import java.math.BigDecimal;
 import java.time.Instant;
 

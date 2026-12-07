@@ -1,5 +1,8 @@
 package com.rv.stockalerts.watchlist.messaging;
 
+import com.rv.stockalerts.messaging.MessagingConstants;
+import com.rv.stockalerts.messaging.RuleChangedEvent;
+import com.rv.stockalerts.messaging.RuleDeletedEvent;
 import com.rv.stockalerts.watchlist.rule.Rule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,13 +24,13 @@ public class RuleEventPublisher {
     public void publishRuleChanged(Rule rule) {
         RuleChangedEvent event = new RuleChangedEvent(rule.getId(), rule.getUsername(), rule.getSymbol(),
                 rule.getCondition().name(), rule.getThreshold(), rule.getStatus().name());
-        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.RULE_CHANGED, event);
+        rabbitTemplate.convertAndSend(MessagingConstants.EXCHANGE, MessagingConstants.RULE_CHANGED, event);
         log.info("Published {}", event);
     }
 
     public void publishRuleDeleted(Long ruleId) {
         RuleDeletedEvent event = new RuleDeletedEvent(ruleId);
-        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.RULE_DELETED, event);
+        rabbitTemplate.convertAndSend(MessagingConstants.EXCHANGE, MessagingConstants.RULE_DELETED, event);
         log.info("Published {}", event);
     }
 }

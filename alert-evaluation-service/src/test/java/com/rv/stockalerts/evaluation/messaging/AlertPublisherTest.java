@@ -1,5 +1,6 @@
 package com.rv.stockalerts.evaluation.messaging;
 
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

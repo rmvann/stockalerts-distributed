@@ -4,6 +4,7 @@ A distributed stock alert system. Users create one-shot alert rules (symbol, con
 the system fetches prices from [Finnhub](https://finnhub.io), evaluates the rules and stores the alerts that trigger.
 
 Four Spring Boot services talk to each other through RabbitMQ events, plus a few REST calls.
+The event contracts all services share live in one library module, `messaging-contracts`.
 Each service that stores data has its own PostgreSQL database. Design documents are in [`docs/`](docs).
 
 ## Services
@@ -15,7 +16,9 @@ Each service that stores data has its own PostgreSQL database. Design documents 
 | `alert-evaluation-service` | 8083 | none (in memory) | Keeps a copy of the rules, checks each price against them, publishes `alert.triggered` |
 | `notification-service` | 8084 | `notification-db` | Stores and logs alerts. REST API `/api/alerts` |
 
-All events go through one topic exchange, `stock-alerts`, as JSON:
+All events go through one topic exchange, `stock-alerts`, as JSON. The event records, the exchange and
+routing-key constants, the base listener and the JSON converter are defined once in `messaging-contracts`;
+each service declares only its own queues and bindings:
 
 | Event | Publisher | Consumer queue(s) |
 |---|---|---|
@@ -142,7 +145,7 @@ UC-4 and UC-9 are in alert-evaluation-service because their scenarios check what
 a pause or re-activation. That change reaches this service as a `rule.changed` event. Pausing and re-activating in
 watchlist-service are covered by its unit and controller tests.
 
-To run one service's tests: `./mvnw test -pl watchlist-service`.
+To run one service's tests: `./mvnw test -pl watchlist-service -am` (`-am` also builds `messaging-contracts`).
 
 ## Design patterns
 
@@ -156,16 +159,19 @@ Each pattern's main type has a `// PATTERN: <Name> — <reason>` comment.
 | Factory | `alert-evaluation-service`: `condition/ConditionStrategyFactory` |
 | Chain of Responsibility | `alert-evaluation-service`: `chain/EvaluationCheck` with `ValidPriceCheck` → `RuleActiveCheck` → `ConditionMetCheck` |
 | Observer (Publish-Subscribe) | Publishers: `RuleEventPublisher` (watchlist), `PricePublisher` (market-data), `AlertPublisher` (alert-evaluation). Subscribers: the `*Listener` classes |
-| Template Method | `messaging/BaseMessageListener` in watchlist, alert-evaluation and notification (receive → handle → log errors). market-data-service only publishes, so it has no listener |
+| Template Method | `messaging-contracts`: `BaseMessageListener` (receive → handle → log errors). The listeners in watchlist, alert-evaluation and notification extend it; market-data-service only publishes, so it has no listener |
 | Repository | `RuleRepository` (watchlist), `AlertRepository` (notification) |
 
 ## Project layout
 
 ```
 pom.xml                      Maven parent (Java 25, Spring Boot 4.2, Cucumber)
+messaging-contracts/         Shared library: event records, exchange/routing-key constants,
+                             BaseMessageListener, SharedMessagingConfig (exchange + JSON converter)
 docker-compose.yml           RabbitMQ, two PostgreSQL databases, the four services
 <service>/Dockerfile         Two-stage build: Maven build, then a JRE 25 runtime
 <service>/src/main/java/com/rv/stockalerts/<watchlist|marketdata|evaluation|notification>
+                             (messaging-contracts uses com.rv.stockalerts.messaging)
 <service>/src/test/...       Unit tests, acceptance/ (Cucumber steps), resources/features/
 docs/                        Context, requirements, use cases, architecture, design patterns
 ```

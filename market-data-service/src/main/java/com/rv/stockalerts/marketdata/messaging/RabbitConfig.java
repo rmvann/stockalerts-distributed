@@ -1,27 +1,14 @@
 package com.rv.stockalerts.marketdata.messaging;
 
-import org.springframework.amqp.core.TopicExchange;
-import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.amqp.support.converter.MessageConverter;
-import org.springframework.context.annotation.Bean;
+import com.rv.stockalerts.messaging.SharedMessagingConfig;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
 /**
- * This service only publishes, so it declares the exchange but no queues (and has no message listener).
+ * This service only publishes, so it has no queues (and no message listener).
+ * The exchange and JSON converter come from {@link SharedMessagingConfig}.
  */
 @Configuration
+@Import(SharedMessagingConfig.class)
 public class RabbitConfig {
-
-    public static final String EXCHANGE = "stock-alerts";
-    public static final String PRICE_UPDATED = "price.updated";
-
-    @Bean
-    public TopicExchange stockAlertsExchange() {
-        return new TopicExchange(EXCHANGE);
-    }
-
-    @Bean
-    public MessageConverter messageConverter() {
-        return new JacksonJsonMessageConverter();
-    }
 }

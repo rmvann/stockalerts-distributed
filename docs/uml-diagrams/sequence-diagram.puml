@@ -1,0 +1,108 @@
+@startuml sequence-diagram
+title Stock Alert System — Sequence Diagram\nUC-6 / UC-7: a price update triggers an alert
+
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 8
+skinparam BoxPadding 6
+
+box "market-data-service" #EEF4FF
+  participant ":PricePoller" as Poller
+  participant ":RetryingLoggingPriceClient\n<<Decorator>>" as Decorator
+  participant ":FinnhubPriceClient\n<<Adapter>>" as Adapter
+  participant ":PricePublisher" as PricePub
+end box
+
+participant "Finnhub API" as Finnhub
+queue "RabbitMQ\nexchange: stock-alerts" as MQ
+
+box "alert-evaluation-service" #EEFFEE
+  participant ":PriceUpdatedListener\n<<Template Method>>" as PriceListener
+  participant ":EvaluationService" as Eval
+  participant ":InMemoryRuleStore" as Store
+  participant ":EvaluationCheck chain\n<<Chain of Responsibility>>" as Chain
+  participant ":ConditionStrategyFactory\n<<Factory>>" as Factory
+  participant ":AlertPublisher" as AlertPub
+end box
+
+box "notification-service" #FFF8E8
+  participant ":AlertTriggeredListener" as NotifyListener
+  participant ":AlertService" as AlertService
+  database "notification-db" as NDB
+end box
+
+box "watchlist-service" #F4F0FF
+  participant ":RuleController" as RuleCtrl
+  participant ":AlertTriggeredListener" as WatchListener
+  participant ":RuleService" as RuleService
+  database "watchlist-db" as WDB
+end box
+
+== Every 30 seconds: fetch prices (UC-6) ==
+Poller -> RuleCtrl : GET /api/rules/active-symbols
+RuleCtrl -> RuleService : findActiveSymbols()
+RuleService -> WDB : SELECT symbols of ACTIVE rules
+RuleCtrl --> Poller : list of symbols (AAPL, ...)
+
+loop for each symbol
+  Poller -> Decorator : fetchPrice("AAPL")
+  Decorator -> Adapter : fetchPrice("AAPL")
+  Adapter -> Finnhub : GET /quote?symbol=AAPL
+  Finnhub --> Adapter : quote (c=179.50, pc=182.10, t)
+  Adapter --> Decorator : PriceTick(AAPL, 179.50, 182.10, time)
+  note right of Decorator : logs the call; retries once\non a network or 5xx error
+  Decorator --> Poller : PriceTick
+  Poller -> PricePub : publish(tick)
+  PricePub ->> MQ : PriceUpdatedEvent\nrouting key: price.updated
+end
+
+== Evaluate the price (UC-7) ==
+MQ ->> PriceListener : queue alert-evaluation.prices
+activate PriceListener
+PriceListener -> PriceListener : process(event)\n(receive → handle → log errors)
+PriceListener -> Eval : evaluate(event)
+activate Eval
+Eval -> Store : findBySymbol("AAPL")
+Store --> Eval : rules for AAPL
+
+loop for each rule
+  Eval -> Chain : passes(price, rule)
+  activate Chain
+  note right of Chain : ValidPriceCheck → RuleActiveCheck → ConditionMetCheck\nany check returning false stops the chain
+  Chain -> Factory : forType(PRICE_BELOW)
+  Factory --> Chain : PriceBelowCondition <<Strategy>>
+  Chain -> Chain : isMet(179.50 <= 180.00)
+  Chain --> Eval : true
+  deactivate Chain
+
+  alt all checks pass
+    Eval -> Store : markTriggered(rule)
+    Store --> Eval : true (rule is now TRIGGERED in memory)
+    Eval -> AlertPub : publish(alert)
+    AlertPub ->> MQ : AlertTriggeredEvent\nrouting key: alert.triggered
+  else a check fails
+    Eval -> Eval : skip rule (stays ACTIVE)
+  end
+end
+deactivate Eval
+deactivate PriceListener
+
+== alert.triggered has two subscribers (Observer) ==
+par Notification stores the alert
+  MQ ->> NotifyListener : queue notification.alerts
+  NotifyListener -> AlertService : store(event)
+  AlertService -> NDB : INSERT alert
+else Watchlist marks the rule
+  MQ ->> WatchListener : queue watchlist.alerts
+  WatchListener -> RuleService : markTriggered(ruleId)
+  RuleService -> WDB : UPDATE rule SET status = TRIGGERED
+end
+
+note over NotifyListener, WatchListener
+  Both listeners extend BaseMessageListener (Template Method).
+  If a service is down, its event waits in its queue
+  and is processed when the service restarts.
+end note
+
+@enduml

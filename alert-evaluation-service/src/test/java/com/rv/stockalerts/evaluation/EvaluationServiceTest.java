@@ -3,10 +3,10 @@ package com.rv.stockalerts.evaluation;
 import com.rv.stockalerts.evaluation.chain.EvaluationChainConfig;
 import com.rv.stockalerts.evaluation.condition.ConditionStrategyFactory;
 import com.rv.stockalerts.evaluation.messaging.AlertPublisher;
-import com.rv.stockalerts.evaluation.messaging.AlertTriggeredEvent;
 import com.rv.stockalerts.evaluation.rule.InMemoryRuleStore;
 import com.rv.stockalerts.evaluation.rule.Rule;
 import com.rv.stockalerts.evaluation.rule.RuleStatus;
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

@@ -1,7 +1,7 @@
 package com.rv.stockalerts.evaluation.chain;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 
 // PATTERN: Chain of Responsibility — a price update passes through ordered checks; any check can stop it, and a new check is one new class
 public abstract class EvaluationCheck {

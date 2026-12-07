@@ -1,4 +1,4 @@
-package com.rv.stockalerts.watchlist.messaging;
+package com.rv.stockalerts.messaging;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

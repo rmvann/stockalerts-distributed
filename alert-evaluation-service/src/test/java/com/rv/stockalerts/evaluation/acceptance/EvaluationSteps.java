@@ -1,13 +1,13 @@
 package com.rv.stockalerts.evaluation.acceptance;
 
 import com.rv.stockalerts.evaluation.messaging.AlertPublisher;
-import com.rv.stockalerts.evaluation.messaging.AlertTriggeredEvent;
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.messaging.PriceUpdatedListener;
-import com.rv.stockalerts.evaluation.messaging.RuleChangedEvent;
 import com.rv.stockalerts.evaluation.messaging.RuleEventListener;
 import com.rv.stockalerts.evaluation.rule.InMemoryRuleStore;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
+import com.rv.stockalerts.messaging.RuleChangedEvent;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;

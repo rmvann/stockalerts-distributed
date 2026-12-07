@@ -18,6 +18,7 @@
     <name>Stock Alerts Distributed</name>
 
     <modules>
+        <module>messaging-contracts</module>
         <module>watchlist-service</module>
         <module>market-data-service</module>
         <module>alert-evaluation-service</module>

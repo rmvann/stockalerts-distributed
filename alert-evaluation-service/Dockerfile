@@ -7,12 +7,14 @@ WORKDIR /workspace
 # Copy the build files first so dependencies are cached until a pom changes
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
+COPY messaging-contracts/pom.xml messaging-contracts/
 COPY watchlist-service/pom.xml watchlist-service/
 COPY market-data-service/pom.xml market-data-service/
 COPY alert-evaluation-service/pom.xml alert-evaluation-service/
 COPY notification-service/pom.xml notification-service/
 RUN ./mvnw -B -q -pl alert-evaluation-service -am dependency:go-offline
 
+COPY messaging-contracts/src messaging-contracts/src
 COPY alert-evaluation-service/src alert-evaluation-service/src
 # Tests run with ./mvnw test on the host (some need Docker themselves)
 RUN ./mvnw -B -q -pl alert-evaluation-service -am package -DskipTests

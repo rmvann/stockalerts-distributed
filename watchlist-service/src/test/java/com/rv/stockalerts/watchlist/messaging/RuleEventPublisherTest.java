@@ -1,5 +1,7 @@
 package com.rv.stockalerts.watchlist.messaging;
 
+import com.rv.stockalerts.messaging.RuleChangedEvent;
+import com.rv.stockalerts.messaging.RuleDeletedEvent;
 import com.rv.stockalerts.watchlist.rule.RuleStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;

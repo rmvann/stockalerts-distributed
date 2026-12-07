@@ -1,7 +1,7 @@
 package com.rv.stockalerts.evaluation.chain;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 
 /**
  * FR-11: a price update with a missing or zero price is ignored.

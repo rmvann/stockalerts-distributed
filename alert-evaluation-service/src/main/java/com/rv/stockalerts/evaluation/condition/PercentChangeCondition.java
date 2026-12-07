@@ -1,7 +1,7 @@
 package com.rv.stockalerts.evaluation.condition;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import java.math.BigDecimal;
 import java.math.MathContext;
 

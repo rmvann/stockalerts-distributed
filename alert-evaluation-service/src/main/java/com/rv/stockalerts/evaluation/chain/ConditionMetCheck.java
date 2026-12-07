@@ -1,8 +1,8 @@
 package com.rv.stockalerts.evaluation.chain;
 
 import com.rv.stockalerts.evaluation.condition.ConditionStrategyFactory;
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 
 /**
  * Asks the rule's condition strategy whether the price meets the threshold.

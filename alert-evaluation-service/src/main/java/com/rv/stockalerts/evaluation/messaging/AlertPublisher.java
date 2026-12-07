@@ -1,5 +1,7 @@
 package com.rv.stockalerts.evaluation.messaging;
 
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
+import com.rv.stockalerts.messaging.MessagingConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -18,7 +20,7 @@ public class AlertPublisher {
     }
 
     public void publish(AlertTriggeredEvent event) {
-        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.ALERT_TRIGGERED, event);
+        rabbitTemplate.convertAndSend(MessagingConstants.EXCHANGE, MessagingConstants.ALERT_TRIGGERED, event);
         log.info("Published {}", event);
     }
 }

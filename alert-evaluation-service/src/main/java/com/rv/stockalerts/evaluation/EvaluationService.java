@@ -2,10 +2,10 @@ package com.rv.stockalerts.evaluation;
 
 import com.rv.stockalerts.evaluation.chain.EvaluationCheck;
 import com.rv.stockalerts.evaluation.messaging.AlertPublisher;
-import com.rv.stockalerts.evaluation.messaging.AlertTriggeredEvent;
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.InMemoryRuleStore;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

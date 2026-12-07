@@ -1,7 +1,7 @@
 package com.rv.stockalerts.evaluation.chain;
 
-import com.rv.stockalerts.evaluation.messaging.PriceUpdatedEvent;
 import com.rv.stockalerts.evaluation.rule.Rule;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 
 /**
  * Only ACTIVE rules are evaluated; PAUSED and TRIGGERED rules are skipped.

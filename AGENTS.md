@@ -33,7 +33,7 @@ If a request conflicts with these docs, tell me before modifying code.
 | alert-evaluation-service | 8083 | none (in memory) | Loads ACTIVE rules from watchlist at startup, publishes `alert.triggered` |
 | notification-service | 8084 | notification-db | Stores alerts, REST API `/api/alerts` |
 
-Each service has its own base message-listener class (Template Method).
+Shared message contracts (events, exchange/routing-key constants, base listener, JSON converter) live in the `messaging-contracts` module.
 Sample usernames: alice, bob, carol.
 
 ## Configuration

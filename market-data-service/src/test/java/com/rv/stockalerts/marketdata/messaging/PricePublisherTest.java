@@ -1,6 +1,7 @@
 package com.rv.stockalerts.marketdata.messaging;
 
 import com.rv.stockalerts.marketdata.price.PriceTick;
+import com.rv.stockalerts.messaging.PriceUpdatedEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

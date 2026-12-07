@@ -1,5 +1,7 @@
 package com.rv.stockalerts.notification.messaging;
 
+import com.rv.stockalerts.messaging.AlertTriggeredEvent;
+import com.rv.stockalerts.messaging.BaseMessageListener;
 import com.rv.stockalerts.notification.alert.AlertService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
